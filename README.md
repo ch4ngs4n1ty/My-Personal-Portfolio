@@ -1,10 +1,18 @@
 # Personal Portfolio — Ethan Chang
 
 A fast, single-page developer portfolio built with React and Vite, with an
-animated Three.js background and an AI chat widget that answers questions about
+animated canvas background and an AI chat widget that answers questions about
 my work (the chat is hidden on the live site while I finish it).
 
-**🌐 Live site:** https://ch4ngs4n1ty.github.io/My-Personal-Portfolio/
+[Open the portfolio](https://ch4ngs4n1ty.github.io/My-Personal-Portfolio/) · [GitHub profile](https://github.com/ch4ngs4n1ty)
+
+## Visual identity
+
+Warm near-black surfaces, cream serif typography, monospace labels, and muted gold/rust accents connect the site to the custom constellation artwork on my GitHub profile. The portfolio keeps project details in text alongside its visual previews.
+
+## Updating project evidence
+
+Edit `src/data/projects.json` to keep descriptions aligned with the actual repositories. Distinguish available features from planned work, avoid stale commit counts, and use authentic screenshots when available. The current PlayIQ interface marks NCAAB as coming soon; the stock service uses in-memory caching; the movie database requires its original database access.
 
 ---
 
@@ -35,7 +43,7 @@ my work (the chat is hidden on the live site while I finish it).
 ## Running Locally
 
 ```bash
-npm install        # install dependencies
+npm ci             # install locked dependencies
 npm run dev        # start dev server at http://localhost:5173
 npm run dev:all    # run the site + chat worker together
 ```
@@ -43,6 +51,7 @@ npm run dev:all    # run the site + chat worker together
 ## Building & Deploying
 
 ```bash
+npm run lint       # check source; resolve reported issues before release
 npm run build      # production build → dist/
 npm run deploy     # build and publish to GitHub Pages
 npm run deploy:all # deploy site + Cloudflare chat worker

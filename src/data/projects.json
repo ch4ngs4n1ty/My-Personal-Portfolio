@@ -9,7 +9,7 @@
       "XGBoost"
     ],
     "duration": "March 2026 - Present",
-    "description": "A sports analytics dashboard for MLB, NBA, WNBA, NFL, NHL, and NCAAB, with matchup, form, roster, and modeling tabs for each game. The projections use Log5 batter-vs-pitcher matchups, Binomial and Poisson distributions, and additive scoring, and every number shows its data source, inputs, and formula. An XGBoost model for MLB first-five-innings outcomes is trained offline in a GitHub Actions workflow, and the Claude API adds written game analysis.",
+    "description": "A sports analytics dashboard for MLB, NBA, WNBA, NFL, and NHL; the live interface marks NCAAB as coming soon, with matchup, form, roster, and modeling tabs for each game. The projections use Log5 batter-vs-pitcher matchups, Binomial and Poisson distributions, and additive scoring, and every number shows its data source, inputs, and formula. An XGBoost model for MLB first-five-innings outcomes is trained offline in a GitHub Actions workflow, and the Claude API adds written game analysis.",
     "tools": [
       "JavaScript",
       "React 18",
@@ -29,12 +29,8 @@
       "summary": "A sports analytics dashboard with no build step: React 18 and Babel Standalone load from a CDN, and the backend uses only Node's built-in http/https modules, with no npm dependencies. Apart from one XGBoost model, every projection is plain arithmetic, and each one shows where its number came from.",
       "metrics": [
         {
-          "value": "125",
-          "label": "Commits"
-        },
-        {
-          "value": "6",
-          "label": "Sports covered"
+          "value": "5",
+          "label": "Available sports"
         },
         {
           "value": "0",
@@ -72,7 +68,7 @@
     "tools": [
       "Angular",
       "Spring Boot",
-      "Java 24",
+      "Java 21",
       "TypeScript",
       "Maven",
       "JUnit",
@@ -86,10 +82,6 @@
     "insights": {
       "summary": "A four-person Agile team project. Angular components call a Spring Boot REST API, requests go through controllers to a DAO layer, and because each DAO sits behind an interface, storage can be swapped without changing the controllers. JUnit tests cover the controller, model, and persistence layers.",
       "metrics": [
-        {
-          "value": "223",
-          "label": "Commits"
-        },
         {
           "value": "15",
           "label": "JUnit test classes"
@@ -168,51 +160,43 @@
   {
     "id": 4,
     "glyph": "dip",
-    "title": "Stock Dip Analysis API",
+    "title": "Stock Research API",
     "tech": [
       "TypeScript",
       "Express",
-      "PostgreSQL",
-      "Docker"
+      "Market data",
+      "In-memory cache"
     ],
     "duration": "April 2026 - May 2026",
-    "description": "A TypeScript and Express API that scores whether a well-known stock's dip is worth a closer look. It pulls quotes, candles, and company news from Finnhub, falls back to Alpha Vantage for candles, and computes RSI itself when the provider's indicator endpoint isn't available. A 100-point rule-based score weighs dip depth against the 50-day moving average, RSI, and news sentiment, then labels the stock GOOD DIP, WATCH, or AVOID.",
+    "description": "A TypeScript and Express stock screening service with a browser interface. It combines technical dip signals, company fundamentals, and optional news sentiment, using provider fallbacks and an in-memory response cache. Scores are research heuristics, not return predictions.",
     "tools": [
       "TypeScript",
       "Express",
       "Node.js",
-      "PostgreSQL",
-      "Docker",
-      "Docker Compose",
-      "Jest",
       "Finnhub API",
+      "Financial Modeling Prep",
       "Alpha Vantage API",
-      "Python"
+      "Hugging Face"
     ],
     "githubUrl": "https://github.com/ch4ngs4n1ty/Stock-Market-Analysis",
     "backgroundImage": "",
     "insights": {
-      "summary": "A stock screening API that flags dips worth researching. It doesn't try to model valuation, fundamentals, or analyst ratings. The scoring rules are fixed and documented, so every label traces back to the four inputs behind it.",
+      "summary": "The current Express runtime serves a browser UI and analysis endpoints. Technical dip scoring and available fundamental checks contribute equally to a combined score; optional NLP adds news context. PostgreSQL and Redis configuration remain historical artifacts, not current runtime requirements.",
       "metrics": [
         {
           "value": "4",
-          "label": "Scoring rules"
+          "label": "Technical dip rules"
         },
         {
-          "value": "3",
-          "label": "Test suites"
-        },
-        {
-          "value": "2",
-          "label": "Data sources"
+          "value": "5",
+          "label": "Fundamental checks"
         }
       ],
       "highlights": [
-        "Scored stocks out of 100: dip depth (30), price above the 50-day SMA (25), RSI below 35 (20), and no bad-news keywords (25)",
-        "Fell back to Alpha Vantage for historical candles when Finnhub blocks that endpoint on free-tier keys",
-        "Calculated RSI from candle closing prices instead of relying on a provider's indicator endpoint",
-        "Added a response cache and a normalizing layer so third-party rate limits don't break scoring",
-        "Ran the service and a seeded PostgreSQL database together with Docker Compose"
+        "Kept technical scoring rules inspectable in source",
+        "Reported missing fundamental data alongside scores",
+        "Added provider adapters and in-memory TTL caching",
+        "Provided optional hosted sentiment analysis with a finance-lexicon fallback"
       ]
     },
     "artifacts": []
@@ -228,7 +212,7 @@
       "SQL"
     ],
     "duration": "January 2025 - May 2025",
-    "description": "A PostgreSQL movie database and Python application built with a team of five. An ETL pipeline cleans Kaggle datasets and loads them into a normalized schema, and the app connects to the remote database server over an SSH tunnel.",
+    "description": "A PostgreSQL movie database and Python terminal application built with a team of five. It supports search, ratings, watch history, collections, and social recommendations, connecting to the original course database through an SSH tunnel.",
     "tools": [
       "Python",
       "SQL",
@@ -238,7 +222,7 @@
       "GitHub",
       "DataGrip",
       "Kaggle",
-      "psycopg2"
+      "psycopg"
     ],
     "githubUrl": "https://github.com/ch4ngs4n1ty/Movie-Database-Project",
     "backgroundImage": "/images/movie-db-bg.png",
@@ -250,12 +234,8 @@
       }
     ],
     "insights": {
-      "summary": "A five-person database project. Raw Kaggle CSVs are cleaned and loaded into a normalized PostgreSQL schema, and a Python app with auth, user, movie, and collection modules runs queries against it.",
+      "summary": "A five-person database project with auth, user, movie, and collection modules over a shared PostgreSQL connection. The current snapshot requires authorized access to the original database; a standalone migration and seed workflow is not included.",
       "metrics": [
-        {
-          "value": "189",
-          "label": "Commits"
-        },
         {
           "value": "5",
           "label": "Team members"
@@ -266,11 +246,10 @@
         }
       ],
       "highlights": [
-        "Designed a normalized schema that supports search and queries like top-rated films, genre breakdowns, and actor co-appearances",
-        "Built an ETL pipeline that cleans Kaggle CSV datasets before loading them",
-        "Organized the app into auth, user, movie, and collection modules over a shared connection layer",
-        "Used SSH tunneling for secure remote access to the database server",
-        "Documented both Docker and manual setup so the project runs locally either way"
+        "Organized the terminal app into auth, user, movie, and collection modules",
+        "Used PostgreSQL queries for search, rankings, and recommendations",
+        "Connected to the original database through an SSH tunnel",
+        "Documented the actual access requirements and reproducibility limits"
       ]
     }
   },
@@ -300,10 +279,6 @@
     "insights": {
       "summary": "An end-to-end encrypted console messenger with no central server, built for CSCI 251 (Parallel and Distributed Systems) over three sprints. Each node runs parallel accept, receive, heartbeat, discovery, and timeout loops, and messages are sent as length-prefixed JSON over full-duplex TCP.",
       "metrics": [
-        {
-          "value": "101",
-          "label": "Commits"
-        },
         {
           "value": "4",
           "label": "Team members"
@@ -456,10 +431,6 @@
     "insights": {
       "summary": "A grid-based fire spread simulation in C. Every parameter (grid size, tree density, catch probability, initial burn proportion, and the neighbor threshold for ignition) is set on the command line, so different fire conditions are easy to compare. It compiles cleanly with -Wall -Wextra -pedantic.",
       "metrics": [
-        {
-          "value": "26",
-          "label": "Commits"
-        },
         {
           "value": "6",
           "label": "CLI parameters"
@@ -699,10 +670,6 @@
       "summary": "A read-eval-print loop over postfix input, built from hand-written data structures with manual memory management.",
       "metrics": [
         {
-          "value": "40",
-          "label": "Commits"
-        },
-        {
           "value": "7",
           "label": "Operators"
         },
@@ -749,10 +716,6 @@
         {
           "value": "2.17",
           "label": "Tuned purity weight"
-        },
-        {
-          "value": "20",
-          "label": "Commits"
         }
       ],
       "highlights": [
