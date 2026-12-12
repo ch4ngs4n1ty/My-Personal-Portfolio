@@ -9,7 +9,7 @@
       "XGBoost"
     ],
     "duration": "March 2026 - Present",
-    "description": "A sports analytics dashboard for MLB, NBA, WNBA, NFL, and NHL; the live interface marks NCAAB as coming soon, with matchup, form, roster, and modeling tabs for each game. The projections use Log5 batter-vs-pitcher matchups, Binomial and Poisson distributions, and additive scoring, and every number shows its data source, inputs, and formula. An XGBoost model for MLB first-five-innings outcomes is trained offline in a GitHub Actions workflow, and the Claude API adds written game analysis.",
+    "description": "A sports analytics dashboard for MLB, NBA, WNBA, NFL, and NHL, with matchup, form, roster, and modeling views. NCAAB is marked coming soon in the live interface. The projections use Log5 batter-vs-pitcher matchups, Binomial and Poisson distributions, and additive scoring, and every number shows its data source, inputs, and formula. An XGBoost model for MLB first-five-innings outcomes is trained offline in a GitHub Actions workflow, and the Claude API adds written game analysis.",
     "tools": [
       "JavaScript",
       "React 18",
@@ -429,7 +429,7 @@
       }
     ],
     "insights": {
-      "summary": "A grid-based fire spread simulation in C. Every parameter (grid size, tree density, catch probability, initial burn proportion, and the neighbor threshold for ignition) is set on the command line, so different fire conditions are easy to compare. It compiles cleanly with -Wall -Wextra -pedantic.",
+      "summary": "A grid-based fire spread simulation in C. Every parameter (grid size, tree density, catch probability, initial burn proportion, and the neighbor threshold for ignition) is set on the command line, so different fire conditions are easy to compare. The Makefile enables -Wall -Wextra -pedantic; a local build and bounded simulation run completed with compiler warnings.",
       "metrics": [
         {
           "value": "6",
