@@ -18,7 +18,8 @@ function About() {
               <strong>Rochester Institute of Technology</strong>. Most of my recent work has been in{' '}
               <em>data science, machine learning, and AI</em>, including predicting surgery outcomes at the
               University of Pittsburgh's AIBIDS program. I'm also an R&amp;D intern at Sandia National Laboratories,
-              where I built a training tool that simulates data from hypothetical radioactive material releases.
+              where I took over and extended a training tool that simulates data from hypothetical radioactive material releases
+              and took over development of a SQL database that helps a team track nuclear and radiological products.
             </p>
             <p>
               I graduate in May 2027 and I'm looking for a full-time role in <em>software engineering, data, or

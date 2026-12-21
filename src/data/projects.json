@@ -59,6 +59,49 @@
     ]
   },
   {
+    "id": 18,
+    "title": "PipSight: Dice Reader with ResNet-50",
+    "tech": [
+      "MATLAB",
+      "ResNet-50",
+      "Transfer Learning",
+      "Computer Vision"
+    ],
+    "duration": "Fall 2026",
+    "program": "RIT CSCI 431 Computer Vision",
+    "description": "Reads a photo of dice and reports how many of each face it sees. Classic computer vision (Otsu thresholding and morphology) finds and crops every die, and a ResNet-50 retrained by transfer learning reads each face. I built the 349-image labeled dataset myself: a classic dot counter pre-sorted the crops (about 93% correct) and I hand-checked every label. The network reached 100% on 50 held-out crops, and layered rejection checks (blob size, image edges, and an 80% confidence cutoff) keep it from guessing on blurry, cut-off, or touching dice.",
+    "tools": [
+      "MATLAB",
+      "Deep Learning Toolbox",
+      "Image Processing Toolbox",
+      "ResNet-50"
+    ],
+    "githubUrl": "",
+    "backgroundImage": "/images/pipsight-dataset.jpg"
+  },
+  {
+    "id": 19,
+    "title": "Local Voice Assistant for macOS",
+    "tech": [
+      "Python",
+      "Whisper",
+      "macOS",
+      "pytest"
+    ],
+    "duration": "December 2026",
+    "description": "A private, fully local voice assistant for Apple Silicon Macs: dictation anywhere plus voice commands, with speech transcribed on-device by mlx-whisper so no audio leaves the computer. Commands come from an editable YAML allowlist (open apps and sites, search, snap and resize windows, click a labeled button and type). Safety comes first: anything not on the allowlist is only typed as text, shell commands, file deletion, purchases, and email are hard-blocked, risky actions need a spoken confirmation, and the mic state is always visible. Covered by 36 pytest tests.",
+    "tools": [
+      "Python",
+      "mlx-whisper",
+      "PyObjC",
+      "PyYAML",
+      "RapidFuzz",
+      "rumps",
+      "pytest"
+    ],
+    "githubUrl": ""
+  },
+  {
     "id": 2,
     "title": "Chroma: U-Fund Crowdfunding Platform",
     "tech": [

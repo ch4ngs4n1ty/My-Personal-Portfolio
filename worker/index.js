@@ -19,7 +19,7 @@ const MAX_CHARS = 2000; // cap per-message length
 // Facts that live outside the JSON data (education, job search, contact).
 // Keep in sync with resume/resume.tex.
 const PROFILE = `Name: Ethan Chang
-Education: B.S. in Computer Science, Rochester Institute of Technology (RIT), Rochester, NY. Expected graduation May 2027. GPA 3.6/4.0. Dean's List Fall 2024, Spring 2025, Fall 2025, Spring 2026.
+Education: B.S. in Computer Science, minor in AI in Society, Rochester Institute of Technology (RIT), Rochester, NY. Expected graduation May 2027. GPA 3.64/4.0. Dean's List Fall 2024, Spring 2025, Fall 2025, Spring 2026, Fall 2026.
 Looking for: full-time Software Engineering, Data Engineering, Data Science, or AI roles starting Summer 2027.
 Leadership: GCCIS Representative on the RIT/NTID Cross-Registered Student Advisory Board (Sep 2025 - May 2026); NTID Career Fair Ambassador in 2025 and 2026.
 Based in: Monmouth Junction, NJ (studies in Rochester, NY).
