@@ -1584,7 +1584,12 @@ section { position: relative; z-index: 1; }
   .timeline-row {
     grid-template-columns: auto minmax(0, 1fr);
     row-gap: var(--s-4);
+    align-items: start;
   }
+  /* inline, so the arrow follows the last word when a title wraps */
+  .timeline-role a { display: inline; }
+  .timeline-role .timeline-arrow { margin-left: 8px; }
+  .timeline-chain-link { margin: var(--s-3) 0; }
   .timeline-when {
     grid-column: 1 / -1;
     align-items: flex-start;
@@ -3131,10 +3136,11 @@ section { position: relative; z-index: 1; }
   .project-card:nth-child(6) { grid-column: span 2; }
   .footer { padding: var(--s-5) var(--gutter); }
   /* tighten the left gutter on small screens */
-  .timeline { max-width: 100%; padding-left: 38px; }
-  .timeline::before { left: 9px; }
-  .timeline-item::before { left: 11px; width: 24px; }
-  .timeline-item::after { left: 1px; }
+  .timeline { max-width: 100%; padding-left: 30px; }
+  .timeline::before { left: 7px; }
+  /* offsets are from the card: node centred on the spine, connector reaching the card edge */
+  .timeline-item::before { left: -22px; width: 22px; }
+  .timeline-item::after { left: -29.5px; }
   .timeline-head { --logo: 46px; }
   .section-header { margin-bottom: var(--s-8); }
   .hero-statement { font-size: clamp(19px, 3vw, 22px); }
@@ -3148,7 +3154,10 @@ section { position: relative; z-index: 1; }
   .nav-wordmark { display: none; }
   .nav-links { gap: 18px; }
   .nav-links .nav-secondary { display: none; }
-  .footer { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  /* right padding keeps the text clear of the floating constellation button */
+  .footer { flex-direction: column; align-items: flex-start; gap: var(--s-2); padding-right: 84px; }
+  .hero-ghost { padding: 14px 12px; }
+  .hero-ghost::after { left: 12px; right: 36px; bottom: 8px; }
   .hero-actions { flex-direction: column; gap: var(--s-4); }
   .hero-actions .hero-cta { width: 100%; }
   .hero-scroll { display: none; }
@@ -3156,9 +3165,22 @@ section { position: relative; z-index: 1; }
   .project-watermark { display: none; }
 }
 
+/* touch screens: iOS zooms the whole page when a field under 16px is focused and
+   stays zoomed, which leaves the fixed nav and labels out of place afterwards */
+@media (pointer: coarse) {
+  .form-field input, .form-field textarea, .chat-input { font-size: 16px; }
+}
+/* a tap leaves :hover stuck on touch screens; don't let it hold these states */
+@media (hover: none) {
+  .constellation-launcher .constellation-launcher-label { max-width: 0; padding-right: 0; }
+  .hero-ghost:hover:not(:focus-visible) { color: var(--white-dim); }
+  .hero-ghost:hover:not(:focus-visible)::after { transform: scaleX(0); }
+}
+
 /* very small phones — protect the reading experience */
 @media (max-width: 380px) {
   .tools-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .timeline-date { white-space: normal; letter-spacing: 0.06em; }
 }
 
 /* very short viewports: the scroll cue has no room, drop it */
