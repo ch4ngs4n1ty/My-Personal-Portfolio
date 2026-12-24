@@ -3117,9 +3117,13 @@ section { position: relative; z-index: 1; }
   font-size: var(--t-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  transition: transform var(--dur) var(--ease);
+  /* invisible, not just off-screen: iOS pulls the page down when you scroll past
+     the top, which dragged this into view */
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--dur) var(--ease), opacity var(--dur-fast) var(--ease);
 }
-.skip-link:focus { transform: translate(-50%, 0); }
+.skip-link:focus-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 
 /* ── RESPONSIVE ───────────────────────────────────────────────────────────
    Section padding follows --gutter, so only structural changes live here. */
