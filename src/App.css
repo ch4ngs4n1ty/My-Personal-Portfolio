@@ -2835,9 +2835,7 @@ section { position: relative; z-index: 1; }
   padding: var(--s-10) var(--gutter) var(--s-11);
   max-width: 1320px;
   margin: 0 auto;
-  background:
-    radial-gradient(50% 40% at 88% 22%, rgba(201,168,76,0.05) 0%, transparent 62%),
-    radial-gradient(42% 42% at 6% 82%, rgba(192,57,43,0.05) 0%, transparent 62%);
+  /* no background here: a tint gets cut off at max-width and reads as a box */
 }
 .contact-grid {
   display: grid;
@@ -2902,45 +2900,35 @@ section { position: relative; z-index: 1; }
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
-/* blade-cut field wrapped in a red→gold rim, matching the CTA system */
+/* blade-cut field: a see-through pane, so the starfield runs behind the form */
 .form-field {
   position: relative;
-  background: linear-gradient(135deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.07) 100%);
+  background: linear-gradient(160deg, rgba(201,168,76,0.045) 0%, rgba(192,57,43,0.025) 100%);
   clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease), filter var(--dur) var(--ease);
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-/* warm rim only once the field is engaged */
+.form-field:hover { background: linear-gradient(160deg, rgba(201,168,76,0.07) 0%, rgba(192,57,43,0.045) 100%); }
 .form-field:focus-within {
-  background: linear-gradient(135deg, rgba(192,57,43,0.55) 0%, rgba(201,168,76,0.5) 100%);
-}
-.form-field:hover:not(:focus-within) {
-  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.11) 100%);
+  background: linear-gradient(160deg, rgba(201,168,76,0.09) 0%, rgba(192,57,43,0.08) 100%);
+  transform: translateY(-2px);
 }
 .form-field.full { grid-column: span 2; }
-/* dark textured core inside the rim */
+/* 1px rim only (outer outline minus inner outline), never a filled core */
 .form-field::before {
   content: '';
   position: absolute;
-  inset: 1.5px;
-  clip-path: polygon(13px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 13px);
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(201,168,76,0.10) 0%, transparent 58%),
-    repeating-linear-gradient(-45deg, rgba(201,168,76,0.04) 0 1px, transparent 1px 13px),
-    linear-gradient(160deg, #131313 0%, var(--black) 100%);
-  transition: background .45s ease;
-  z-index: 0;
+  inset: 0;
+  clip-path: polygon(evenodd,
+    14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px, 14px 0,
+    14.4px 1px, 1px 14.4px, 1px calc(100% - 1px), calc(100% - 14.4px) calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 14.4px), calc(100% - 1px) 1px, 14.4px 1px);
+  background: linear-gradient(135deg, var(--gold) 0%, var(--red) 100%);
+  opacity: 0.34;
+  transition: opacity var(--dur) var(--ease);
+  pointer-events: none;
 }
-.form-field:hover { filter: drop-shadow(0 0 10px rgba(192,57,43,0.22)); }
-.form-field:focus-within {
-  transform: translateY(-2px);
-  filter: drop-shadow(0 0 18px rgba(201,168,76,0.38));
-}
-.form-field:focus-within::before {
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(192,57,43,0.2) 0%, transparent 58%),
-    repeating-linear-gradient(-45deg, rgba(201,168,76,0.055) 0 1px, transparent 1px 13px),
-    linear-gradient(160deg, #1a1514 0%, var(--black) 100%);
-}
+.form-field:hover::before { opacity: 0.55; }
+.form-field:focus-within::before { opacity: 1; }
 .form-field label,
 .form-field input,
 .form-field textarea { position: relative; z-index: 1; }
@@ -2952,7 +2940,7 @@ section { position: relative; z-index: 1; }
   font-size: var(--t-xs);
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--white-faint);
+  color: var(--white-dim);
   padding: 16px 20px 0;
   transition: color var(--dur) var(--ease);
 }
@@ -2962,7 +2950,7 @@ section { position: relative; z-index: 1; }
   content: '';
   width: 6px; height: 6px;
   flex-shrink: 0;
-  background: var(--white-faint);
+  background: rgba(201,168,76,0.6);
   transform: rotate(45deg);
   transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur-slow) var(--ease);
 }
@@ -2991,19 +2979,19 @@ section { position: relative; z-index: 1; }
 }
 .form-field input::placeholder,
 .form-field textarea::placeholder {
-  color: rgba(160,152,144,0.5);
+  color: rgba(205,186,150,0.62); /* bone-gold, tinted by the same palette as the sky */
   transition: color .35s;
 }
 .form-field:focus-within input::placeholder,
-.form-field:focus-within textarea::placeholder { color: rgba(160,152,144,0.8); }
-/* keep autofill on-theme instead of the browser's white box */
+.form-field:focus-within textarea::placeholder { color: rgba(205,186,150,0.8); }
+/* keep autofilled fields see-through: clip the browser's fill colour to the text */
 .form-field input:-webkit-autofill,
 .form-field input:-webkit-autofill:hover,
 .form-field input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--white);
-  -webkit-box-shadow: 0 0 0 1000px #131313 inset;
+  -webkit-background-clip: text;
+  background-clip: text;
   caret-color: var(--white);
-  transition: background-color 9999s ease-in-out 0s;
 }
 .form-field textarea { min-height: 140px; }
 /* visual styling shared with .hero-cta — see BLADE BUTTONS block */
