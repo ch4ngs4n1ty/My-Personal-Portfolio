@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { demoHref } from '../demoHref';
 
 function ProjectInsights({ project, index, baseUrl, onViewArtifact, onClose }) {
   useEffect(() => {
@@ -114,11 +115,11 @@ function ProjectInsights({ project, index, baseUrl, onViewArtifact, onClose }) {
           {project.demoUrl && (
             <a
               className="insights-action is-primary"
-              href={project.demoUrl}
+              href={demoHref(project.demoUrl)}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Live demo ↗
+              {project.demoLabel || 'Live demo'} ↗
             </a>
           )}
           {project.githubUrl ? (
