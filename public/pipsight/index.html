@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PipSight: reading dice with ResNet-50 · Ethan Chang</title>
+<meta name="description" content="Recorded results from PipSight, a computer vision class project that finds every die in a photo and reads its face with a retrained ResNet-50.">
+<meta property="og:title" content="PipSight: reading dice with ResNet-50">
+<meta property="og:description" content="Pick a photo and see what the program found, what it read, and when it refused to answer.">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&family=Spectral:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --void:#050505; --coal:#0c0a09; --coal-soft:#141110; --gold:#c9a84c; --gold-bright:#f0c060; --red:#e0604f; --cyan:#35d6d6;
+  --ink:#f2efe9; --dim:#b3aca1; --hair:rgba(201,168,76,.24);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace; --serif:'Noto Serif JP','Times New Roman',serif; --prose:'Spectral',Georgia,serif;
+  --gutter:clamp(20px,5vw,72px); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--void); color:var(--ink); font:400 clamp(17px,.4vw + 15px,19px)/1.6 var(--prose); }
+a { color:var(--gold-bright); }
+:focus-visible { outline:2px solid var(--gold-bright); outline-offset:3px; }
+.wrap { max-width:1240px; margin:0 auto; padding:0 var(--gutter); }
+.top { display:flex; justify-content:space-between; gap:16px; padding-block:22px; font:400 13px/1.5 var(--mono); }
+.top a { text-decoration:none; } .top a:hover { text-decoration:underline; } .top span { color:var(--dim); text-align:right; }
+h1,h2 { font-family:var(--serif); font-weight:700; line-height:1.12; text-wrap:balance; margin:0; }
+h1 { font-size:clamp(38px,5vw,64px); }
+h2 { font-size:clamp(26px,2.6vw,38px); }
+p { margin:0; max-width:62ch; text-wrap:pretty; }
+.intro { display:grid; gap:14px; padding-block:clamp(20px,4vw,48px) 32px; }
+.intro p { color:var(--dim); font-size:1.12em; }
+section { padding-block:clamp(48px,7vw,88px); border-top:1px solid var(--hair); }
+section > h2 + p { margin-top:14px; color:var(--dim); }
+
+/* viewer */
+.picker { display:flex; gap:10px; margin:0 0 16px; padding:4px 0; border:0; overflow-x:auto; scrollbar-width:thin; scrollbar-color:var(--gold) transparent; }
+.picker button { flex:1 0 118px; padding:0 0 8px; text-align:left; color:var(--dim); background:var(--coal); border:1px solid rgba(255,255,255,.12); cursor:pointer; font:400 12.5px/1.35 var(--mono); }
+.picker img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; opacity:.6; margin-bottom:8px; }
+.picker span { padding:0 9px; display:block; }
+.picker button:hover img, .picker [aria-pressed=true] img { opacity:1; }
+.picker [aria-pressed=true] { border-color:var(--gold); color:var(--ink); }
+.viewer { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); background:var(--coal); border:1px solid var(--hair); }
+.stage { position:relative; aspect-ratio:4/3; background:#1b181a; overflow:hidden; }
+.stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.stage .read { transition:opacity .35s ease; }
+.stage.is-photo .read { opacity:0; }
+.switch { position:absolute; left:12px; bottom:12px; display:flex; background:rgba(5,5,5,.86); border:1px solid var(--hair); }
+.switch button { padding:10px 14px; border:0; background:transparent; color:var(--dim); font:500 13px/1.2 var(--mono); cursor:pointer; }
+.switch [aria-pressed=true] { background:var(--gold); color:#0c0a09; }
+.readout { padding:clamp(20px,2.4vw,32px); display:flex; flex-direction:column; gap:18px; }
+.readout h3 { margin:0; font:700 21px/1.3 var(--serif); }
+.readout > p { color:var(--dim); font-size:.95em; }
+.bars { display:grid; gap:7px; margin:0; font:400 14px/1.3 var(--mono); }
+.bars div { display:grid; grid-template-columns:76px 1fr 26px; align-items:center; gap:10px; }
+.bars dt { color:var(--dim); } .bars dd { margin:0; } .bars dd:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.track { height:10px; background:rgba(255,255,255,.07); }
+.track i { display:block; height:100%; width:0; background:var(--gold); transition:width .45s cubic-bezier(.22,1,.36,1); }
+.unk .track i { background:var(--red); } .none dt, .none dd { opacity:.55; }
+.sum { margin-top:auto; padding-top:16px; border-top:1px solid var(--hair); font:400 14px/1.6 var(--mono); color:var(--ink); }
+.problem { font:500 15px/1.5 var(--mono); color:var(--red); }
+.note { margin-top:14px; color:var(--dim); font-size:.9em; }
+
+/* pipeline */
+.steps { list-style:none; margin:36px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:0 28px; counter-reset:s; }
+.steps li { counter-increment:s; border-top:2px solid var(--gold); padding-top:16px; }
+.steps li::before { content:counter(s); font:500 14px var(--mono); color:var(--gold-bright); }
+.steps h3 { margin:6px 0 8px; font:700 20px/1.3 var(--serif); }
+.steps p { color:var(--dim); font-size:.95em; }
+
+/* results */
+.split { display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,5vw,72px); align-items:start; margin-top:32px; }
+.split > * { min-width:0; }
+table { border-collapse:separate; border-spacing:3px; width:100%; max-width:460px; font:400 14px var(--mono); table-layout:fixed; }
+caption { text-align:left; padding-bottom:12px; color:var(--dim); font:400 15px/1.5 var(--prose); }
+th { font-weight:400; color:var(--dim); padding:4px; } td { text-align:center; padding:0; height:42px; background:rgba(255,255,255,.035); color:transparent; }
+td.hit { background:rgba(201,168,76,var(--a)); color:var(--ink); font-weight:500; } td.hit.dark { color:#0c0a09; }
+.facts { margin:0; display:grid; gap:18px; } .facts dt { font:700 21px/1.35 var(--serif); } .facts dd { margin:4px 0 0; color:var(--dim); max-width:52ch; }
+.sample { width:100%; height:auto; display:block; margin-top:28px; border:1px solid var(--hair); }
+
+/* confident and wrong */
+.bad { list-style:none; margin:32px 0 0; padding:0; display:grid; grid-template-columns:repeat(6,1fr); gap:20px 14px; }
+.bad img { width:100%; height:auto; aspect-ratio:1; display:block; }
+.bad b { display:block; margin-top:9px; font:500 13px/1.4 var(--mono); } .bad span { display:block; font:400 13px/1.4 var(--mono); color:var(--dim); }
+.bad .stop { color:var(--cyan); } .bad .pass { color:var(--red); }
+.bad + p { margin-top:26px; color:var(--dim); }
+footer.wrap { border-top:1px solid var(--hair); padding-block:32px 56px; color:var(--dim); font-size:.95em; }
+
+@media (max-width:900px) { .viewer { grid-template-columns:1fr; } .steps { grid-template-columns:1fr 1fr; gap:32px 24px; } .split { grid-template-columns:1fr; } .bad { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:520px) { .steps { grid-template-columns:1fr; } .top span { display:none; } .switch { left:8px; bottom:8px; } .picker button { flex-basis:112px; } td { height:38px; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a href="../#projects">← Ethan Chang's portfolio</a>
+  <span>CSCI 431 Computer Vision, RIT, Fall 2026</span>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>PipSight</h1>
+    <p>Give it a photo of dice and it reports how many show each face. Pick a photo to see what it found, including the ones it refuses to read.</p>
+  </div>
+
+  <div class="picker" id="picker" role="group" aria-label="Choose a photo"></div>
+  <div class="viewer">
+    <div class="stage" id="stage">
+      <img class="photo" id="photo" alt="">
+      <img class="read" id="read" alt="">
+      <div class="switch" id="switch" role="group" aria-label="Choose a view">
+        <button type="button" data-v="photo" aria-pressed="false">Photo</button>
+        <button type="button" data-v="read" aria-pressed="true">Result</button>
+      </div>
+    </div>
+    <div class="readout" id="readout" aria-live="polite"></div>
+  </div>
+  <p class="note">These are saved results from my MATLAB runs. The network isn't running on this page.</p>
+
+  <section style="margin-top:clamp(48px,7vw,88px)">
+    <h2>How it reads a photo</h2>
+    <p>ResNet-50 can't find dice on its own, and it never says "I don't know." Classic computer vision handles both jobs around it.</p>
+    <ol class="steps">
+      <li><h3>Find the dice</h3><p>Otsu thresholding on the red channel separates white dice from black cloth. Morphology removes specks and fills in the dots.</p></li>
+      <li><h3>Crop each one</h3><p>Every die gets a box with 10% padding and becomes its own 224 × 224 picture. Touching dice are counted but not cropped.</p></li>
+      <li><h3>Read the face</h3><p>ResNet-50, retrained on my own labeled crops, picks a face from 1 to 6 and gives a confidence.</p></li>
+      <li><h3>Decide whether to trust it</h3><p>Dice cut off by the photo's edge, or read with under 80% confidence, are marked Unknown. Blurry photos are rejected.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>50 of 50 test crops right, with a caveat</h2>
+    <p>I held back 50 crops that the network never trained on, and it read all of them correctly. They come from the same photo sessions as the training crops, so expect a lower score on brand new photos.</p>
+    <div class="split">
+      <table id="matrix"><caption>Test crops by true face (rows) and predicted face (columns)</caption></table>
+      <dl class="facts">
+        <div><dt>349 crops, labeled by hand</dt><dd>No dataset was provided, so I made one from 37 photos. My older dot counter pre-sorted the crops and got about 93% right. I checked every one and fixed the rest.</dd></div>
+        <div><dt>4 minutes of training</dt><dd>Transfer learning on an Apple M3 CPU: 12 epochs, with random rotations, flips, shifts and zoom.</dd></div>
+      </dl>
+    </div>
+    <img class="sample" src="img/dataset.webp" width="1000" height="667" loading="lazy" alt="Sample training crops: eight dice for each face from 1 to 6">
+  </section>
+
+  <section>
+    <h2>Confident and wrong</h2>
+    <p>I gave the network 28 crops it should never see: two dice at once, blurred dice, half a die, and plain cloth. It was often sure of an answer anyway.</p>
+    <ul class="bad" id="bad"></ul>
+    <p>The 80% cutoff alone caught 10 of the 28. That's why the earlier checks matter: merged dice and blurry photos are stopped before they reach the network, and the edge check catches cut-off dice.</p>
+  </section>
+</main>
+<footer class="wrap"><p>Built by Ethan Chang in MATLAB with the Image Processing and Deep Learning Toolboxes. The code isn't public.</p></footer>
+
+<script>
+const PHOTOS = [
+  { id:'mixed', name:'Mixed roll', faces:[2,3,1,1,4,1], unknown:2, text:'Twelve dice are read. The two at the top are touching, so they count as Unknown.' },
+  { id:'close', name:'Close together', faces:[3,1,1,4,1,0], unknown:0, text:'Some boxes overlap, but the program still separates and reads all ten dice.' },
+  { id:'fives', name:'All fives', faces:[0,0,0,0,14,0], unknown:0, text:'Every die shows a five, and all fourteen are read as fives.' },
+  { id:'touching', name:'Touching dice', faces:[1,0,0,2,1,2], unknown:8, text:'Four touching pairs are left out of the reading. The program estimates eight dice from their size and marks them Unknown.' },
+  { id:'edge', name:'Cut off', faces:[0,1,3,3,1,3], unknown:3, noPhoto:true, text:'I cropped this photo through a row of dice. The network was up to 100% sure about the cut ones, but the edge check rejects them.' },
+  { id:'blur', name:'Motion blur', problem:'Problem: photo rejected', text:'Every blurred die looks too big to be a single die, so the program reports a problem instead of guessing.' },
+  { id:'blank', name:'Empty cloth', faces:[0,0,0,0,0,0], unknown:0, text:'No dice, and none reported. My earlier homework version found fake dice in blank photos.' },
+];
+const $ = (id) => document.getElementById(id);
+const src = (p, kind) => `img/${p.id}-${kind}.webp`;
+let current, view = 'read';
+
+function setView(next) {
+  view = next;
+  $('stage').classList.toggle('is-photo', view === 'photo');
+  for (const b of $('switch').children) b.setAttribute('aria-pressed', String(b.dataset.v === view));
+}
+
+function show(p) {
+  current = p;
+  [...$('picker').children].forEach((b, i) => b.setAttribute('aria-pressed', String(PHOTOS[i] === p)));
+  $('read').src = src(p, 'read');
+  $('read').alt = `${p.name}: the program's output. ${p.text}`;
+  $('photo').src = src(p, p.noPhoto ? 'read' : 'photo');
+  $('switch').hidden = Boolean(p.noPhoto);
+  $('switch').style.display = p.noPhoto ? 'none' : '';
+  setView('read');
+  const out = $('readout');
+  if (p.problem) {
+    out.innerHTML = `<h3>${p.name}</h3><p>${p.text}</p><p class="problem">${p.problem}</p>`;
+    return;
+  }
+  const read = p.faces.reduce((a, b) => a + b, 0);
+  const dots = p.faces.reduce((a, n, i) => a + n * (i + 1), 0);
+  const rows = [...p.faces.map((n, i) => [`Face ${i + 1}`, n, '']), ['Unknown', p.unknown, 'unk']];
+  out.innerHTML = `<h3>${p.name}</h3><p>${p.text}</p><dl class="bars">${rows.map(([label, n, c]) =>
+    `<div class="${c}${n ? '' : ' none'}"><dt>${label}</dt><dd class="track" aria-hidden="true"><i data-w="${(n / 14) * 100}"></i></dd><dd>${n}</dd></div>`).join('')}</dl>
+    <p class="sum">Dice found: ${read + p.unknown}<br>Total dots read: ${dots}</p>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => out.querySelectorAll('i').forEach((i) => { i.style.width = i.dataset.w + '%'; })));
+}
+
+PHOTOS.forEach((p) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = `<img src="${src(p, p.noPhoto ? 'read' : 'photo')}" alt="" width="160" height="90"><span>${p.name}</span>`;
+  b.addEventListener('click', () => show(p));
+  $('picker').append(b);
+});
+$('switch').addEventListener('click', (e) => e.target.dataset.v && setView(e.target.dataset.v));
+
+// confusion chart on the 50 held-out crops: everything is on the diagonal
+const HITS = [5, 6, 7, 16, 5, 11];
+$('matrix').insertAdjacentHTML('beforeend', `<thead><tr><th></th>${HITS.map((_, i) => `<th scope="col">${i + 1}</th>`).join('')}</tr></thead><tbody>${
+  HITS.map((n, r) => `<tr><th scope="row">${r + 1}</th>${HITS.map((_, c) => r === c
+    ? `<td class="hit${n > 9 ? ' dark' : ''}" style="--a:${(0.22 + (n / 16) * 0.78).toFixed(2)}">${n}</td>` : '<td>0</td>').join('')}</tr>`).join('')}</tbody>`);
+
+const BAD = [['Two dice', [[6,100],[6,100],[6,59]]], ['Blurred die', [[2,100],[2,100],[2,67]]], ['Half a die', [[6,100],[6,99],[6,53]]], ['Plain cloth', [[4,65],[4,57],[4,41]]]];
+$('bad').innerHTML = BAD.map(([kind, tries], r) => tries.map(([face, sure], c) =>
+  `<li><img src="img/bad-${r}${c}.webp" alt="${kind}" width="222" height="222" loading="lazy"><b>${kind}</b><span>said ${face}, ${sure}% sure</span><span class="${sure < 80 ? 'stop' : 'pass'}">${sure < 80 ? 'caught by cutoff' : 'got past cutoff'}</span></li>`).join('')).join('');
+
+show(PHOTOS[0]);
+</script>
+</body>
+</html>

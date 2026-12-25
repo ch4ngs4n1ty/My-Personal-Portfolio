@@ -4,6 +4,7 @@ import ImageModal from './ImageModal';
 import ProjectGlyph from './ProjectGlyph';
 import ProjectInsights from './ProjectInsights';
 import SectionHeader from './SectionHeader';
+import { demoHref } from '../demoHref';
 
 // Preserve the curated order; secondary work is discovered by discipline.
 const FEATURED_COUNT = 3;
@@ -136,12 +137,12 @@ function ProjectCard({ project, index }) {
             {project.demoUrl && (
               <a
                 className="project-demo"
-                href={project.demoUrl}
+                href={demoHref(project.demoUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
               >
-                Live demo
+                {project.demoLabel || 'Live demo'}
                 <span aria-hidden="true">↗</span>
               </a>
             )}

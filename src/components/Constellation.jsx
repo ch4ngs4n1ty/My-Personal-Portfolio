@@ -7,7 +7,9 @@ const TOOL_TYPES = {
   Python: 'skill', Java: 'skill', C: 'skill', SQL: 'skill', JavaScript: 'skill',
   TypeScript: 'skill', Angular: 'skill', 'Spring Boot': 'skill', JUnit: 'skill',
   Pandas: 'ml', 'scikit-learn': 'ml', Matplotlib: 'ml', Jupyter: 'ml',
+  OpenCV: 'ml', MediaPipe: 'ml',
   Git: 'devops', Linux: 'devops', MobaXterm: 'devops', Valgrind: 'devops', DataGrip: 'devops',
+  pytest: 'devops',
 };
 
 // Refined warm "ember" duotone — gold → amber → copper → crimson over deep black.

@@ -76,6 +76,8 @@
       "Image Processing Toolbox",
       "ResNet-50"
     ],
+    "demoUrl": "/pipsight/",
+    "demoLabel": "See the results",
     "githubUrl": "",
     "backgroundImage": "/images/pipsight-dataset.jpg"
   },
@@ -123,6 +125,7 @@
       "GitHub",
       "Agile / Scrum"
     ],
+    "demoUrl": "/chroma/",
     "githubUrl": "https://github.com/ch4ngs4n1ty/Chroma",
     "backgroundImage": "/images/chroma-shared-connection.png",
     "artifacts": [],

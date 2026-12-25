@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-critters-container>
+<head>
+  <meta charset="utf-8">
+  <title>Chroma demo · Ethan Chang</title>
+  <base href="./">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <style>
+    .demo-bar { position: sticky; top: 0; z-index: 1000; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+      padding: 10px 18px; background: #0c0a09; color: #cfc8ba; border-bottom: 1px solid #c9a84c;
+      font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .demo-bar p { margin: 0; flex: 1 1 340px; }
+    .demo-bar strong { color: #f2efe9; font-weight: 600; }
+    .demo-bar nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .demo-bar a, .demo-bar button { margin: 0; padding: 7px 12px; font: inherit; color: #e6c66a; background: transparent;
+      border: 1px solid rgba(201,168,76,.5); border-radius: 3px; cursor: pointer; text-decoration: none; }
+    .demo-bar a:hover, .demo-bar button:hover, .demo-bar [aria-pressed=true] { background: #c9a84c; color: #0c0a09; }
+    .demo-bar :focus-visible { outline: 2px solid #f2efe9; outline-offset: 2px; }
+    /* the bundle buttons overflow their table cell at most widths */
+    app-root .bundles-table .actions { display: flex; flex-direction: column; }
+    app-root .bundles-table .actions button { margin: 4px 0; padding: .7rem 1rem; }
+    /* the class project only targeted desktop: let its menu wrap and its pages breathe on phones */
+    @media (max-width: 640px) {
+      .demo-bar { position: static; padding: 10px 14px; font-size: 12px; }
+      .demo-bar a, .demo-bar button { padding: 9px 10px; }
+      app-root .topbar { flex-wrap: wrap !important; height: auto !important; gap: 6px 14px; padding: 12px 16px !important; }
+      app-root .nav-actions { flex-wrap: wrap !important; gap: 10px 16px !important; }
+      app-dashboard, app-needs-detail, app-bundles, app-bundles-detail, app-subscriptions, app-subscription-detail,
+      app-checkout, app-login, app-register { display: block; padding: 0 16px; overflow-x: auto; }
+      app-root input { max-width: 100%; box-sizing: border-box; }
+      app-root .search-result { padding-left: 0; }
+    }
+  </style>
+<style>html,body{height:100%}body{margin:0;min-height:100svh;display:flex;flex-direction:column;color:#333;font-family:Cambria,Georgia,serif}body,button{color:#333;font-family:Cambria,Georgia,serif}button{background-color:#eee;border:none;border-radius:4px;cursor:pointer;color:#000;font-size:1.2rem;padding:1rem;margin-right:1rem;margin-bottom:1rem;margin-top:1rem}button:hover{background-color:#000;color:#fff}button:disabled{background-color:#eee;color:#aaa;cursor:auto}*{font-family:Arial,Helvetica,sans-serif}
+</style><link rel="stylesheet" href="styles-T43GBJPP.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-T43GBJPP.css"></noscript></head>
+<body>
+  <aside class="demo-bar" aria-label="About this demo">
+    <p><strong>Four-person class project, not a real charity.</strong>
+      Sample data and a simulated API. Nothing is charged, and what you type stays in this browser.</p>
+    <nav aria-label="Demo controls">
+      <button type="button" data-home>Home</button>
+      <button type="button" data-as="1" aria-pressed="false">Donor view</button>
+      <button type="button" data-as="2" aria-pressed="false">Manager view</button>
+      <button type="button" data-reset>Reset</button>
+      <a href="../#projects">Portfolio</a>
+    </nav>
+  </aside>
+  <script>
+    (function () {
+      var users = { 1: { id: '1', username: 'donor', role: 'user' }, 2: { id: '2', username: 'admin', role: 'admin' } };
+      function go(id) {
+        localStorage.removeItem('chroma.progress');
+        localStorage.setItem('user', JSON.stringify(users[id]));
+        location.hash = '#/home';
+        location.reload();
+      }
+      document.querySelector('[data-home]').addEventListener('click', function () { location.hash = '#/home'; });
+      try {
+        // a first visit starts signed in as a donor, so there is something to click
+        if (!sessionStorage.getItem('chroma.demo.seen')) {
+          sessionStorage.setItem('chroma.demo.seen', '1');
+          localStorage.removeItem('chroma.progress');
+          localStorage.setItem('user', JSON.stringify(users[1]));
+        }
+        var me = JSON.parse(localStorage.getItem('user') || 'null');
+        document.querySelectorAll('[data-as]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(!!me && b.dataset.as === me.id));
+          b.addEventListener('click', function () { go(b.dataset.as); });
+        });
+        document.querySelector('[data-reset]').addEventListener('click', function () {
+          sessionStorage.removeItem('chroma.demo.db');
+          go(1);
+        });
+      } catch (e) { /* storage blocked: the app still runs, just without shortcuts */ }
+    })();
+  </script>
+  <app-root></app-root>
+<script src="polyfills-FFHMD2TL.js" type="module"></script><script src="main-OHUGC2DJ.js" type="module"></script></body>
+</html>
